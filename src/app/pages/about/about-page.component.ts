@@ -1,5 +1,6 @@
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { WHY_PTERIS } from '../../data/why-pteris';
 import { PageHeroComponent } from '../../components/page-hero/page-hero.component';
 import { PublicContentService, PublicCoworker } from '../../services/public-content.service';
 
@@ -19,32 +20,7 @@ export class AboutPageComponent implements OnInit {
       next: (coworkers) => this.coworkers.set(coworkers),
     });
   }
-  features = [
-    {
-      icon: 'chat',
-      title: 'გულწრფელი კომუნიკაცია',
-      description:
-        'მომხმარებელთან ყოველთვის გვაქვს პირდაპირი, გამჭვირვალე და გულწრფელი ურთიერთობა პროცესის ნებისმიერ ეტაპზე.',
-    },
-    {
-      icon: 'heart',
-      title: 'ინდივიდუალური მიდგომა',
-      description:
-        'ჩვენი მთავარი პრიორიტეტი კმაყოფილი დამკვეთია, ამიტომ მაქსიმალურად ვითვალისწინებთ თქვენს სურვილებსა და არსებულ ბიუჯეტს.',
-    },
-    {
-      icon: 'leaf',
-      title: 'პროფესიონალური ზრუნვა',
-      description:
-        'ჩვენთვის უმნიშვნელოვანესია იდეალურად მოვლილი გარემო — სამუშაოს დაგეგმვისას ზუსტად ვითვალისწინებთ თითოეული მცენარის ტიპსა და სპეციფიკას.',
-    },
-    {
-      icon: 'shield',
-      title: 'ვადები და ხარისხი',
-      description:
-        'გარანტიას გაძლევთ შესრულებული სამუშაოს უმაღლეს ხარისხსა და წინასწარ შეთანხმებული ვადების ზუსტ დაცვაზე.',
-    },
-  ];
+  features = WHY_PTERIS;
 
   stats = [
     { value: '15+', label: 'წელი გამოცდილება' },

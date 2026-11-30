@@ -20,4 +20,8 @@ export class PublicServicesService {
   getAll(): Observable<PublicServiceItem[]> {
     return this.http.get<PublicServiceItem[]>(`${BASE_URL}/api/services`);
   }
+
+  getById(id: string): Observable<PublicServiceItem> {
+    return this.http.get<PublicServiceItem>(`${BASE_URL}/api/services/${encodeURIComponent(id)}`);
+  }
 }

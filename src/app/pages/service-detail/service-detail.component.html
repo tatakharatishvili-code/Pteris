@@ -1,48 +1,138 @@
-@if (detail) {
-<!-- Page Hero -->
-<app-page-hero [label]="detail.heroLabel" [title]="detail.title" [subtitle]="detail.heroSubtitle" />
-
-<!-- Content Sections -->
-<section class="detail-content">
-    <div class="detail-content__container">
-        @for (section of detail.sections; track section.title) {
-        <div class="detail-content__block">
-            <h2 class="detail-content__title">{{ section.title }}</h2>
-            <p class="detail-content__text">{{ section.text }}</p>
-        </div>
-        }
-    </div>
+@if (loading()) {
+<p class="content-status">სერვისი იტვირთება...</p>
+} @else if (error() || !service()) {
+<section class="sd-missing">
+    <p class="content-status content-status--error">{{ error() ?? 'სერვისი ვერ მოიძებნა' }}</p>
+    <a routerLink="/services" class="sd-btn sd-btn--primary">ყველა სერვისი</a>
 </section>
+} @else {
+@let s = service()!;
 
-<!-- Process -->
-<section class="detail-process">
-    <div class="detail-process__container">
-        <h2 class="detail-process__heading">მუშაობის პროცესი</h2>
-        <div class="detail-process__grid">
-            @for (item of detail.process; track item.step) {
-            <div class="detail-process__step">
-                <span class="detail-process__step-num">{{ item.step }}</span>
-                <h3 class="detail-process__step-title">{{ item.title }}</h3>
-                <p class="detail-process__step-desc">{{ item.description }}</p>
+<!-- Page Hero -->
+<app-page-hero label="სერვისები" [title]="s.name" [subtitle]="s.shortDescription" />
+
+<!-- Breadcrumb -->
+<nav class="sd-crumbs" aria-label="ნავიგაცია">
+    <div class="sd-crumbs__container">
+        <a routerLink="/">მთავარი</a>
+        <span aria-hidden="true">/</span>
+        <a routerLink="/services">სერვისები</a>
+        <span aria-hidden="true">/</span>
+        <span class="sd-crumbs__current">{{ s.name }}</span>
+    </div>
+</nav>
+
+<!-- Overview -->
+<section class="sd-overview">
+    <div class="sd-overview__container">
+        <div class="sd-overview__content">
+            <div class="sd-overview__eyebrow">
+                <span class="sd-overview__num">{{ pad(serviceNumber()) }}</span>
+                <span class="sd-overview__line" aria-hidden="true"></span>
+                <span>სერვისის შესახებ</span>
+            </div>
+
+            <h2 class="sd-overview__title">{{ s.name }}</h2>
+
+            @for (paragraph of paragraphs(); track $index; let first = $first) {
+            <p class="sd-overview__text" [class.sd-overview__text--lead]="first">{{ paragraph }}</p>
+            }
+
+            @if (s.features.length) {
+            <div class="sd-overview__features">
+                <h3 class="sd-overview__features-title">რას მოიცავს</h3>
+                <ul>
+                    @for (feature of s.features; track feature) {
+                    <li>
+                        <svg width="18" height="18" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                            <circle cx="10" cy="10" r="10" fill="var(--color-green-mist)" />
+                            <path d="M6 10L9 13L14 7" stroke="var(--color-green-rich)" stroke-width="1.6"
+                                stroke-linecap="round" stroke-linejoin="round" />
+                        </svg>
+                        {{ feature }}
+                    </li>
+                    }
+                </ul>
             </div>
             }
         </div>
+
+        <aside class="sd-overview__aside">
+            <figure class="sd-photo">
+                <img [src]="s.icon || fallbackImage" [alt]="s.name" (error)="onImageError($event)" />
+                <figcaption class="sd-photo__badge">
+                    <span class="sd-photo__badge-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                            <path d="M12 22V12" stroke-linecap="round" />
+                            <path d="M12 12C12 12 12 6 18 3C18 9 12 12 12 12Z" stroke-linecap="round" stroke-linejoin="round" />
+                            <path d="M12 15C12 15 12 9 6 6C6 12 12 15 12 15Z" stroke-linecap="round" stroke-linejoin="round" />
+                        </svg>
+                    </span>
+                    <span>
+                        <small>Pteris სერვისი</small>
+                        <strong>{{ pad(serviceNumber()) }} / {{ pad(totalServices()) }}</strong>
+                    </span>
+                </figcaption>
+            </figure>
+
+            <div class="sd-contact">
+                <h3 class="sd-contact__title">გაინტერესებთ ეს სერვისი?</h3>
+                <p class="sd-contact__text">დაგვიკავშირდით და ერთად შევარჩევთ თქვენს სივრცეზე მორგებულ გადაწყვეტას.</p>
+                <a href="tel:+995595618618" class="sd-btn sd-btn--primary">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+                        <path d="M22 16.92V19.92C22 21.02 21.1 22 20 22C10.06 21.1 2.9 13.94 2 4C2 2.9 2.98 2 4.08 2H7.08C8.08 2 8.93 2.74 9.06 3.73C9.18 4.64 9.4 5.53 9.72 6.38C10 7.1 9.82 7.92 9.27 8.47L8 9.74C9.66 12.66 12.34 15.34 15.26 17L16.53 15.73C17.08 15.18 17.9 15 18.62 15.28C19.47 15.6 20.36 15.82 21.27 15.94C22.26 16.07 23 16.92 23 17.92" />
+                    </svg>
+                    +995 595 618 618
+                </a>
+                <a routerLink="/contact" class="sd-btn sd-btn--ghost">მოგვწერეთ</a>
+            </div>
+        </aside>
     </div>
 </section>
 
-<!-- Benefits -->
-<section class="detail-benefits">
-    <div class="detail-benefits__container">
-        <h2 class="detail-benefits__heading">რას მიიღებთ</h2>
-        <div class="detail-benefits__grid">
-            @for (benefit of detail.benefits; track benefit) {
-            <div class="detail-benefits__item">
-                <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
-                    <circle cx="10" cy="10" r="10" fill="var(--color-green-mist)" />
-                    <path d="M6 10L9 13L14 7" stroke="var(--color-green-rich)" stroke-width="1.5" stroke-linecap="round"
-                        stroke-linejoin="round" />
-                </svg>
-                <span>{{ benefit }}</span>
+<!-- Why Pteris -->
+<section class="sd-why">
+    <div class="sd-why__container">
+        <div class="sd-why__header">
+            <span class="sd-why__label">რატომ Pteris?</span>
+            <h2 class="sd-why__title">რა <span>გამოგვარჩევს</span></h2>
+        </div>
+        <div class="sd-why__grid">
+            @for (item of whyPteris; track item.title; let i = $index) {
+            <div class="sd-why__card">
+                <div class="sd-why__card-top">
+                    <span class="sd-why__icon" aria-hidden="true">
+                        @switch (item.icon) {
+                        @case ('chat') {
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                            <path d="M21 15C21 16.1 20.1 17 19 17H7L3 21V5C3 3.9 3.9 3 5 3H19C20.1 3 21 3.9 21 5V15Z" stroke-linecap="round" stroke-linejoin="round" />
+                            <path d="M8 10H8.01M12 10H12.01M16 10H16.01" stroke-linecap="round" />
+                        </svg>
+                        }
+                        @case ('heart') {
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                            <path d="M20.84 4.61C19.8 3.58 18.4 3 16.95 3C15.5 3 14.1 3.58 13.06 4.61L12 5.67L10.94 4.61C8.84 2.51 5.37 2.51 3.16 4.61C1.06 6.72 1.06 10.18 3.16 12.39L12 21.23L20.84 12.39C22.94 10.18 22.94 6.72 20.84 4.61Z" stroke-linecap="round" stroke-linejoin="round" />
+                        </svg>
+                        }
+                        @case ('leaf') {
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                            <path d="M12 3C12 3 4 10 4 16C4 20.4 7.6 22 12 22C16.4 22 20 20.4 20 16C20 10 12 3 12 3Z" stroke-linecap="round" />
+                            <path d="M12 8V20" stroke-linecap="round" />
+                            <path d="M8 14L12 10L16 14" stroke-linecap="round" stroke-linejoin="round" />
+                        </svg>
+                        }
+                        @case ('shield') {
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                            <path d="M12 2L3 7V12C3 17.5 7 21.5 12 23C17 21.5 21 17.5 21 12V7L12 2Z" stroke-linecap="round" stroke-linejoin="round" />
+                            <path d="M9 12L11 14L15 10" stroke-linecap="round" stroke-linejoin="round" />
+                        </svg>
+                        }
+                        }
+                    </span>
+                    <span class="sd-why__num">{{ pad(i + 1) }}</span>
+                </div>
+                <h3 class="sd-why__card-title">{{ item.title }}</h3>
+                <p class="sd-why__card-desc">{{ item.description }}</p>
             </div>
             }
         </div>
@@ -50,46 +140,38 @@
 </section>
 
 <!-- Other Services -->
-<section class="detail-others">
-    <div class="detail-others__container">
-        <h2 class="detail-others__heading">სხვა სერვისები</h2>
-        <div class="detail-others__grid">
-            @for (s of otherServices; track s.slug) {
-            <a [routerLink]="['/services', s.slug]" class="detail-others__card">
-                <h3 class="detail-others__card-title">{{ s.title }}</h3>
-                <p class="detail-others__card-desc">{{ s.description }}</p>
-                <span class="detail-others__card-link">
-                    დეტალურად
-                    <svg width="16" height="16" viewBox="0 0 20 20" fill="none">
-                        <path d="M4 10H16M16 10L11 5M16 10L11 15" stroke="currentColor" stroke-width="1.5"
-                            stroke-linecap="round" stroke-linejoin="round" />
-                    </svg>
-                </span>
+@if (otherServices().length) {
+<section class="sd-others">
+    <div class="sd-others__container">
+        <div class="sd-others__header">
+            <h2 class="sd-others__title">სხვა სერვისები</h2>
+            <a routerLink="/services" class="sd-others__all">
+                ყველა სერვისი
+                <svg width="16" height="16" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                    <path d="M4 10H16M16 10L11 5M16 10L11 15" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+            </a>
+        </div>
+        <div class="sd-others__grid">
+            @for (other of otherServices(); track other._id) {
+            <a [routerLink]="['/services', other._id]" class="sd-others__card">
+                <div class="sd-others__media">
+                    <img [src]="other.icon || fallbackImage" [alt]="other.name" loading="lazy" (error)="onImageError($event)" />
+                </div>
+                <div class="sd-others__body">
+                    <h3 class="sd-others__card-title">{{ other.name }}</h3>
+                    <p class="sd-others__card-desc">{{ other.shortDescription }}</p>
+                    <span class="sd-others__card-link">
+                        დეტალურად
+                        <svg width="16" height="16" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                            <path d="M4 10H16M16 10L11 5M16 10L11 15" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+                        </svg>
+                    </span>
+                </div>
             </a>
             }
         </div>
     </div>
 </section>
-
-<!-- CTA -->
-<section class="detail-cta">
-    <div class="detail-cta__container">
-        <h2 class="detail-cta__title">დაინტერესდით?</h2>
-        <p class="detail-cta__text">
-            დაგვიკავშირდით და ჩვენი ექსპერტთა გუნდი დაგეხმარებათ.
-        </p>
-        <div class="detail-cta__actions">
-            <a routerLink="/contact" class="detail-cta__btn detail-cta__btn--primary">
-                <span>დაგვიკავშირდით</span>
-                <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
-                    <path d="M4 10H16M16 10L11 5M16 10L11 15" stroke="currentColor" stroke-width="1.5"
-                        stroke-linecap="round" stroke-linejoin="round" />
-                </svg>
-            </a>
-            <a routerLink="/services" class="detail-cta__btn detail-cta__btn--secondary">
-                ყველა სერვისი
-            </a>
-        </div>
-    </div>
-</section>
+}
 }

@@ -23,7 +23,7 @@
     } @else {
       <div class="services__grid">
         @for (service of services(); track service._id; let i = $index) {
-          <div class="services__card">
+          <a class="services__card" [routerLink]="['/services', service._id]">
             <div class="services__card-icon">
               @if (service.icon) {
                 <img [src]="service.icon" [alt]="service.name" />
@@ -50,7 +50,7 @@
                 }
               </ul>
             }
-          </div>
+          </a>
         }
       </div>
     }
