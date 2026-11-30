@@ -1,15 +1,12 @@
-import { Component, signal } from '@angular/core';
+import { Component, OnInit, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { PageHeroComponent } from '../../components/page-hero/page-hero.component';
+import {
+  PublicServiceItem,
+  PublicServicesService,
+} from '../../services/public-services.service';
 
-export interface PublicServiceItem {
-  _id: string;
-  name: string;
-  shortDescription: string;
-  longDescription: string;
-  icon?: string;
-  features: string[];
-}
+export type { PublicServiceItem };
 
 export interface ServiceItem {
   slug: string;
@@ -71,14 +68,6 @@ export const SERVICES_DATA: ServiceItem[] = [
   },
 ];
 
-const STATIC_PUBLIC_SERVICES: PublicServiceItem[] = SERVICES_DATA.map((service) => ({
-  _id: service.slug,
-  name: service.title,
-  shortDescription: service.description,
-  longDescription: service.description,
-  features: service.features,
-}));
-
 @Component({
   selector: 'app-services-page',
   standalone: true,
@@ -86,10 +75,27 @@ const STATIC_PUBLIC_SERVICES: PublicServiceItem[] = SERVICES_DATA.map((service) 
   templateUrl: './services-page.component.html',
   styleUrl: './services-page.component.scss',
 })
-export class ServicesPageComponent {
-  readonly services = signal<PublicServiceItem[]>(STATIC_PUBLIC_SERVICES);
-  readonly loading = signal(false);
+export class ServicesPageComponent implements OnInit {
+  private readonly servicesApi = inject(PublicServicesService);
+
+  readonly services = signal<PublicServiceItem[]>([]);
+  readonly loading = signal(true);
   readonly error = signal<string | null>(null);
+
+  ngOnInit(): void {
+    this.servicesApi.getAll().subscribe({
+      next: (services) => {
+        this.services.set(
+          services.map((service) => ({ ...service, features: service.features ?? [] }))
+        );
+        this.loading.set(false);
+      },
+      error: () => {
+        this.error.set('სერვისების ჩატვირთვა ვერ მოხერხდა');
+        this.loading.set(false);
+      },
+    });
+  }
 
   trackById(_: number, service: PublicServiceItem): string {
     return service._id;

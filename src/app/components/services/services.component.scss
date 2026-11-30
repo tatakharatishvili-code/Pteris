@@ -120,6 +120,12 @@
         width: 24px;
         height: 24px;
       }
+
+      img {
+        width: 28px;
+        height: 28px;
+        object-fit: contain;
+      }
     }
 
     &-number {
@@ -172,4 +178,10 @@
     &__subtitle { font-size: 0.92rem; line-height: 1.65; }
     &__card { padding: var(--space-lg); }
   }
+}
+
+.services__state {
+  text-align: center;
+  color: var(--color-text-secondary, inherit);
+  padding: 2rem 0;
 }

@@ -1,6 +1,10 @@
-import { Component } from '@angular/core';
+import { Component, OnInit, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
+import {
+  PublicServiceItem,
+  PublicServicesService,
+} from '../../services/public-services.service';
 
 @Component({
   selector: 'app-services',
@@ -9,43 +13,25 @@ import { RouterLink } from '@angular/router';
   templateUrl: './services.component.html',
   styleUrl: './services.component.scss',
 })
-export class ServicesComponent {
-  services = [
-    {
-      icon: 'design',
-      title: 'ლანდშაფტის დიზაინი',
-      description: 'პროფესიონალური ლანდშაფტის დაგეგმარება და დიზაინი, რომელიც თქვენს სივრცეს უნიკალურ სახეს მისცემს.',
-      features: ['3D ვიზუალიზაცია', 'ინდივიდუალური პროექტი', 'ეკო მასალები'],
-    },
-    {
-      icon: 'plant',
-      title: 'მცენარეთა შერჩევა',
-      description: 'ექსპერტთა კონსულტაცია თქვენი სივრცისთვის იდეალური მცენარეების შესარჩევად — კლიმატისა და განათების გათვალისწინებით.',
-      features: ['კლიმატის ანალიზი', 'ალერგენების შემოწმება', 'სეზონური გეგმა'],
-    },
-    {
-      icon: 'care',
-      title: 'რეგულარული მოვლა',
-      description: 'სრული მოვლის სერვისი — მორწყვა, გასხვლა, განოყიერება და დაავადებების პრევენცია პროფესიონალთა გუნდისგან.',
-      features: ['ყოველკვირეული ვიზიტი', 'ჯანმრთელობის მონიტორინგი', 'გარანტია'],
-    },
-    {
-      icon: 'office',
-      title: 'ოფისის გამწვანება',
-      description: 'კორპორატიული სივრცეების გამწვანება, რომელიც ზრდის პროდუქტიულობას და ქმნის სასიამოვნო სამუშაო გარემოს.',
-      features: ['აუდიტი და გეგმა', 'ინსტალაცია', 'მუდმივი მოვლა'],
-    },
-    {
-      icon: 'event',
-      title: 'ღონისძიებების დეკორი',
-      description: 'ქორწილები, კორპორატიული ივენთები და სპეციალური ღონისძიებებისთვის მცენარეებით დეკორაცია.',
-      features: ['კონცეფციის შექმნა', 'ინსტალაცია/დემონტაჟი', 'სეზონური ყვავილები'],
-    },
-    {
-      icon: 'consult',
-      title: 'ბოტანიკური კონსულტაცია',
-      description: 'ონლაინ და ადგილზე კონსულტაციები მცენარეთა მოვლის, დაავადებების დიაგნოსტიკისა და ოპტიმალური პირობების შესახებ.',
-      features: ['ვიდეო კონსულტაცია', 'ადგილზე ვიზიტი', 'მოვლის გეგმა'],
-    },
-  ];
+export class ServicesComponent implements OnInit {
+  private readonly servicesApi = inject(PublicServicesService);
+
+  readonly services = signal<PublicServiceItem[]>([]);
+  readonly loading = signal(true);
+  readonly error = signal<string | null>(null);
+
+  ngOnInit(): void {
+    this.servicesApi.getAll().subscribe({
+      next: (services) => {
+        this.services.set(
+          services.map((service) => ({ ...service, features: service.features ?? [] }))
+        );
+        this.loading.set(false);
+      },
+      error: () => {
+        this.error.set('სერვისების ჩატვირთვა ვერ მოხერხდა');
+        this.loading.set(false);
+      },
+    });
+  }
 }
